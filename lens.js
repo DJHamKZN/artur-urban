@@ -132,7 +132,9 @@ function createLens(canvas) {
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     use(plane,mesh);gl.uniform2f(plane.screen,w,h);
     for(const a of cards){
-      const img=a.img;if(!img.naturalWidth)continue;
+      const img=a.img;
+      // A progressive image can have a natural size before its pixels are ready.
+      if(!img.complete||!img.naturalWidth)continue;
       let tx=loaded.get(img);
       if(!tx){
         tx=texture();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);loaded.set(img,tx);

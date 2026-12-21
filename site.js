@@ -53,7 +53,7 @@ const buttons=projects.map((p,i)=>{
   const button=document.createElement('button');button.className='tile';button.hidden=true;
   button.setAttribute('aria-label','Открыть проект «'+p.name+'», '+p.city);
   button.innerHTML='<span class="label"><span>'+pad(i)+'</span>'+p.name+'</span><span class="backup"><img alt="" draggable="false" src="'+img(p.id)+'" style="object-position:'+p.focus*100+'% center"></span><span class="focus-plus">'+icon('plus')+'</span>';
-  const image=button.querySelector('img');image.fetchPriority=i===0?'high':(Math.abs(wrap(i))>2?'low':'auto');
+  const image=button.querySelector('img');image.fetchPriority=Math.abs(wrap(i))<=1?'high':(Math.abs(wrap(i))>2?'low':'auto');
   button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!pointer){hover=i;refresh()}});
   button.addEventListener('pointerleave',()=>{if(hover===i){hover=-1;refresh()}});
   button.addEventListener('click',e=>{if(e.detail===0||!blockClick)location.hash=p.id});
