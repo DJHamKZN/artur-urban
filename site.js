@@ -221,37 +221,61 @@ function renderPhoto(delta=0){
 }
 const linkButton=(hash,text)=>'<a class="action" href="#'+hash+'">'+text+icon('out')+'</a>';
 function project(i){
-  const p=projects[i];active=i;position=target=i;updateTitle(i);
+  const p=projects[i];
+  if(galleryScope!=='all'&&tradeOf(p)!==galleryScope)galleryScope='all';
+  const rows=inGroup(galleryScope);
+  active=i;position=target=i;updateTitle(i);
   sequence=[[p.id,p.alt],...p.more||[]];photo=0;
   document.title=p.name+' | Артур Хамеев';
   panel.innerHTML='<article class="story"><figure class="scene"><img id="photo" alt="">'+
     (sequence.length>1?'<div class="thumbs">'+sequence.map(([id,alt],j)=>'<button class="thumb" aria-label="Фото '+(j+1)+' из '+sequence.length+'"><img alt="" src="'+img(id)+'"></button>').join('')+'</div>':'')+
-    '</figure><div class="copy"><div class="kicker">'+meta(p)+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.text+'</p>'+
-    linkButton('contact','Обсудить проект')+'<div class="advance"><button class="under" id="further">Следующий проект '+icon('arrow')+'</button><span>'+pad(i)+' / '+N+'</span></div></div></article>';
+    '</figure><div class="copy"><div class="kicker">'+meta(p)+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.text+'</p><a class="projectType" href="#'+tradeOf(p)+'">'+(tradeOf(p)==='wood'?'Дерево и металл · Татарстан':'Архитектурный бетон · Россия')+icon('out')+'</a>'+
+    linkButton('contact','Обсудить проект')+'<div class="advance"><button class="under" id="further">Следующий проект '+icon('arrow')+'</button><span>'+pad(rows.indexOf(p))+' / '+rows.length+'</span></div></div></article>';
   renderPhoto();
   document.querySelectorAll('.thumb').forEach((b,j)=>b.onclick=()=>renderPhoto(j-photo));
-  $('#further').onclick=()=>go(projects[mod(i+1,N)].id);
+  $('#further').onclick=()=>go(nearby(i,1));
   blip(535);
 }
-function all(){
-  panel.innerHTML='<section class="gallery"><h2 id="modalTitle">Все проекты <sup>'+N+'</sup></h2><div class="collection">'+projects.map((p,i)=>
+const woodIds=new Set(['serova','baumann','kazanka','frame','kamal']);
+const tradeOf=p=>woodIds.has(p.id)?'wood':'concrete';
+const portfolioGroups={
+  all:{title:'Все проекты',tab:'Все',description:'Выберите направление или откройте проект, чтобы посмотреть детали.'},
+  concrete:{title:'Архитектурный бетон',tab:'Бетон',description:'Скамьи, вазоны, урны и изделия по чертежам. Рассмотрю поставку по России. Стоимость и срок доставки уточню по адресу объекта.'},
+  wood:{title:'Дерево и металл',tab:'Дерево и металл',description:'Работаем в Татарстане. Делаем фасады, настилы и ограждения из дерева и древесно-полимерного композита (ДПК). Монтируем навесы и стальные каркасы.'}
+};
+let galleryScope='all';
+const inGroup=key=>projects.filter(p=>key==='all'||tradeOf(p)===key);
+function nearby(i,delta){
+ const p=projects[i],rows=inGroup(galleryScope),k=rows.indexOf(p);
+ return rows[mod(k+delta,rows.length)].id
+}
+function all(group='all'){
+  galleryScope=group;
+  const spec=portfolioGroups[group],list=inGroup(group);
+  document.title=spec.title+' | Артур Хамеев';
+  const pages=Object.entries(portfolioGroups).map(([k,info])=>'<a href="#'+k+'"'+(group===k?' aria-current="page"':'')+'>'+info.tab+' <span>'+inGroup(k).length+'</span></a>').join('');
+  panel.innerHTML='<section class="gallery"><h2 id="modalTitle">'+spec.title+' <sup>'+list.length+'</sup></h2>'+
+    '<nav class="directions" aria-label="Выбор работ">'+pages+'</nav>'+
+    '<div class="projectLead"><p>'+spec.description+'</p><a class="under" href="#contact">Обсудить объект '+icon('out')+'</a></div>'+
+    '<div class="collection">'+list.map(p=>
     '<a class="entry" href="#'+p.id+'"><figure><img loading="lazy" src="'+img(p.id)+'" alt="'+p.alt+'"></figure><strong>'+p.name+'</strong><small>'+p.city+' · '+p.type+'</small></a>').join('')+'</div></section>';
 }
 function about(){
   panel.innerHTML=`<article class="story bio">
     <figure><img src="${img('artur')}" alt="Артур Хамеев"></figure>
     <div class="copy"><h2 id="modalTitle">Артур Хамеев</h2>
-    <p>Помогаю обустраивать дворы, парки и набережные. Подбираю уличную мебель и конструкции, согласую с производителями материалы, стоимость и сроки.</p>
-    <p>Вместе с партнёрами делаем скамьи и вазоны из архитектурного бетона, настилы из дерева. Монтируем навесы, ограждения и металлические каркасы.</p>
+    <p>Помогаю подобрать изделия и материалы для дворов, парков и набережных. Соберу предложение по вашему эскизу или ведомости и согласую с партнёрами цену и сроки.</p>
+    <p><a class="serviceLink" href="#concrete">Архитектурный бетон</a>. Скамьи, урны, кашпо и изделия по чертежам. Возможность и стоимость доставки по России уточню по адресу.</p>
+    <p><a class="serviceLink" href="#wood">Дерево и металл</a>. В Татарстане делаем террасы, фасады и ограждения из дерева и ДПК. Монтируем навесы и каркасы.</p>
     ${linkButton('contact','Связаться со мной')}
     <div class="refs"><a href="assets/artur-khameev.pdf" target="_blank" rel="noopener">Презентация PDF ${icon('down')}</a>
     <a href="https://www.99mpa.com/catalog.html" target="_blank" rel="noopener noreferrer">Каталог изделий ${icon('out')}</a>
     <a href="https://www.99mpa.com/portfolio.html" target="_blank" rel="noopener noreferrer">Архитектурный бетон ${icon('out')}</a>
-    <a href="https://xn--80afenf2abfjcdhnz.xn--p1ai/" target="_blank" rel="noopener noreferrer">Дерево и металл ${icon('out')}</a></div></div></article>`;
+    <a href="https://stroigradkzn.ru/" target="_blank" rel="noopener noreferrer">Сайт партнёра по дереву и ДПК ${icon('out')}</a></div></div></article>`;
 }
 function contact(){
   panel.innerHTML=`<section class="contactPage"><img src="${img('artur')}" alt="Артур Хамеев">
-    <h2 id="modalTitle">Артур Хамеев</h2><p>По вопросам благоустройства можно позвонить мне или написать в WhatsApp.</p>
+    <h2 id="modalTitle">Артур Хамеев</h2><p>Напишите, где находится объект, что нужно сделать и к какому сроку. Если есть эскиз или ведомость, приложите их к сообщению.</p>
     <div class="phone"><a href="tel:+79177636603">+7 917 763-66-03</a><button id="copyPhone" aria-label="Скопировать номер">${icon('copy')}</button></div>
     <div id="copied" role="status"></div>
     <a class="action" href="https://wa.me/79177636603" target="_blank" rel="noopener noreferrer">Написать в WhatsApp ${icon('out')}</a>
@@ -262,27 +286,31 @@ function contact(){
 function route(){
   document.title=savedTitle;
   const hash=location.hash.slice(1),i=projects.findIndex(p=>p.id===hash);
-  const fn=({about,contact,all})[hash];
+  const grouped=Object.hasOwn(portfolioGroups,hash);
+  const fn=grouped?()=>all(hash):({about,contact})[hash];
   active=-1;clearTimeout(wheelTimer);hover=-1;
-  if(i<0&&!['about','contact','all'].includes(hash)){
+  if(i<0&&!grouped&&!['about','contact'].includes(hash)){
+    galleryScope='all';
     if(modal.open){modal.close();panel.replaceChildren()}
     for(const a of buttons)a.shown=false;
     target=Math.round(target);refresh();return;
   }
   $('#back').hidden=i<0;
+  if(i>=0&&galleryScope!=='all'&&tradeOf(projects[i])!==galleryScope)galleryScope='all';
+  $('#back').innerHTML=icon('arrow','flip')+portfolioGroups[galleryScope].title;
   if(i>=0)project(i);else fn();
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;$('#dismiss').focus({preventScroll:true});
 }
 $('#dismiss').onclick=closePanel;
-$('#back').onclick=()=>go('all');
+$('#back').onclick=()=>go(galleryScope);
 modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
   const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
   if(d){
-    if(modal.open){if(active>=0){e.preventDefault();go(projects[mod(active+d,N)].id)}}
+    if(modal.open){if(active>=0){e.preventDefault();go(nearby(active,d))}}
     else{e.preventDefault();step(d)}
   }else if(!modal.open&&e.key==='Enter'&&document.activeElement===document.body)go(projects[index].id);
 });
