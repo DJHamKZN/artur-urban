@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101416">
+  <title>Артур Хамеев | Благоустройство дворов, парков и набережных</title>
+  <meta name="description" content="Уличная мебель, архитектурный бетон, деревянные настилы и монтаж металлоконструкций. Проекты в Казани, Татарстане и Москве. Подбор изделий, согласование стоимости и сроков.">
+  <meta property="og:title" content="Артур Хамеев | Благоустройство">
+  <meta property="og:description" content="13 примеров работ для парков, дворов и набережных. Архитектурный бетон, дерево и металл.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://djhamkzn.github.io/artur-urban/assets/preview.jpg">
+  <meta property="og:url" content="https://djhamkzn.github.io/artur-urban/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/manrope-ru.woff2">
+  <link rel="preload" as="image" href="assets/images/serova.webp">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="lens.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<div id="stage">
+  <canvas aria-hidden="true" id="lens"></canvas>
+  <header class="bar">
+    <a href="#about" class="brand" aria-label="Артур Хамеев. Обо мне">
+      <img alt="" src="favicon.svg" width="50" height="36">
+      <span>Артур Хамеев<small>Благоустройство</small></span>
+    </a>
+    <nav aria-label="Навигация">
+      <a href="#all" class="under"><svg><use href="#grid"/></svg>Все проекты</a>
+      <a href="#about" class="under">Обо мне</a>
+    </nav>
+    <a href="#contact" class="contact">Связаться <svg><use href="#out"/></svg></a>
+  </header>
+  <main aria-label="Портфолио по благоустройству">
+    <div id="deck" role="group" aria-roledescription="карусель" aria-label="Проекты. Листайте стрелками или перетаскивайте фотографии"></div>
+    <div class="current">
+      <div id="meta"></div>
+      <div class="switch">
+        <button class="ring prev" aria-label="Предыдущий проект"><svg><use href="#arrow"/></svg></button>
+        <h1><a href="#serova" id="projectName">Бульвар Серова</a></h1>
+        <button class="ring next" aria-label="Следующий проект"><svg><use href="#arrow"/></svg></button>
+      </div>
+      <a class="under details" href="#serova">Смотреть проект <svg><use href="#out"/></svg></a>
+      <div class="sr" id="announcement" aria-live="polite"></div>
+    </div>
+  </main>
+  <footer>
+    <div class="meter" aria-label="Номер проекта"><strong>01</strong><span><i></i></span>13</div>
+    <button class="sound" aria-label="Звук при перелистывании" aria-pressed="false"><span class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Звук выкл.</span></button>
+    <a class="under presentation" target="_blank" rel="noopener" href="assets/artur-khameev.pdf"><svg><use href="#down"/></svg>Презентация <span>PDF</span></a>
+  </footer>
+  <noscript><div>Включите JavaScript для просмотра галереи. <a href="assets/artur-khameev.pdf">Открыть портфолио в PDF</a> · <a href="tel:+79177636603">+7 917 763-66-03</a></div></noscript>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="top"><button id="back" class="under"><svg class="flip"><use href="#arrow"/></svg>Все проекты</button>
+  <button class="ring" id="dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+  <div id="panel"></div>
+</dialog>
+</body>
+</html>
