@@ -358,7 +358,7 @@ async function copyValue(value,status,success){
     await navigator.clipboard.writeText(value);
     status.textContent=success;
   }catch{
-    const input=document.createElement('input');
+    const input=document.createElement(value.includes('\n')?'textarea':'input');
     input.readOnly=true;input.className='copyFallback';input.value=value;
     status.replaceChildren('Скопируйте выделенный текст',input);
     input.focus();input.select();input.setSelectionRange(0,value.length);
@@ -384,7 +384,7 @@ function project(i){
       <h2 id="modalTitle">${p.name}</h2>
       <p>${body[0]}</p><p>${body[1]}</p>
       <details class="estimate"><summary>От чего зависит стоимость ${icon('plus')}</summary><p>${p.estimate}</p></details>
-      <div class="related">${tags}</div>
+      <div class="related">${tags}<a class="projectType" href="#catalog${groups.length===1?'/'+groups[0]:galleryScope==='all'?'':'/'+galleryScope}">Каталог ${icon('book')}</a></div>
       <div class="storyActions">${linkButton('contact','Обсудить проект')}
       <button id="copyProject" class="under">${icon('copy')}Скопировать ссылку</button></div>
       <div class="status" id="linkStatus" role="status"></div>
@@ -403,7 +403,7 @@ function all(group='all'){
   const pages=Object.entries(portfolioGroups).map(([k,info])=>'<a href="#'+k+'"'+(group===k?' aria-current="page"':'')+'>'+info.tab+' <span>'+inGroup(k).length+'</span></a>').join('');
   panel.innerHTML='<section class="gallery"><h2 id="modalTitle">'+spec.title+' <sup>'+list.length+'</sup></h2>'+
     '<nav class="directions" aria-label="Выбор работ">'+pages+'</nav>'+
-    '<div class="projectLead"><p>'+spec.description+'</p><a class="under" href="#contact">Обсудить объект '+icon('out')+'</a></div>'+
+    '<div class="projectLead"><p>'+spec.description+'</p><div class="leadLinks"><a class="under" href="#catalog'+(group==='all'?'':'/'+group)+'">'+icon('book')+'Каталог</a><a class="under" href="#contact">Обсудить объект '+icon('out')+'</a></div></div>'+
     '<div class="collection">'+list.map(p=>{
       const [key,alt]=coverOf(p,group),label=previewTypes[p.id]?.[group]||p.type;
       return '<a class="entry" href="#'+storyPath(p,group)+'"><figure><img loading="lazy" src="'+img(key)+'" alt="'+alt+'"></figure><strong>'+p.name+'</strong><small>'+p.city+' · '+label+'</small></a>';
@@ -420,6 +420,7 @@ function about(){
     <details class="estimate"><summary>Как я готовлю предложение ${icon('plus')}</summary><p>Сначала уточню, где находится объект, что нужно сделать и к какому сроку. Подберу изделия, согласую с вами размеры и материалы. В предложении отдельно укажу стоимость изделий, доставки и монтажа, если он нужен.</p></details>
     ${linkButton('contact','Связаться со мной')}
     <div class="refs"><a href="#all">Все проекты ${icon('grid')}</a>
+    <a href="#catalog">Каталог ${icon('book')}</a>
     <a href="assets/artur-khameev.pdf?v=4" target="_blank" rel="noopener">Презентация PDF ${icon('down')}</a></div></div></article>`;
 }
 const phoneNumber='+79178636603';
@@ -436,6 +437,7 @@ function contact(){
     </div>
     <div id="maxHelp" class="status" role="status">Вставьте номер в поиск MAX и выберите «Найти по номеру».</div>
     </section>`;
+  catalog.addRequest();
   $('#copyPhone').onclick=()=>copyValue(phoneNumber,$('#maxHelp'),'Номер скопирован. Вставьте его в поиск MAX и выберите «Найти по номеру».');
 }
 let returnTo='',previousPage='';
@@ -447,20 +449,23 @@ function route(){
   const grouped=Object.hasOwn(portfolioGroups,hash);
   const fn=grouped?()=>all(hash):({about,contact})[hash];
   active=-1;clearTimeout(wheelTimer);hover=-1;
-  if(i<0&&!grouped&&!['about','contact'].includes(hash)){
+  const catalogView=catalog.enter(hash,previousPage);
+  if(!catalogView&&i<0&&!grouped&&!['about','contact'].includes(hash)){
     galleryScope='all';previousPage='';returnTo='';
     if(modal.open){modal.close();panel.replaceChildren()}
     for(const a of buttons)a.shown=false;
     target=Math.round(target);refresh();return;
   }
   if(i>=0)galleryScope=scope;
-  returnTo=i>=0?galleryScope:hash==='contact'&&previousPage!=='contact'?previousPage:'';
+  if(catalogView)returnTo=catalogView.back;
+  else if(i>=0)returnTo=catalog.page(previousPage)==='item'?previousPage:galleryScope;
+  else returnTo=hash==='contact'&&previousPage!=='contact'?previousPage:'';
   $('#back').hidden=!returnTo;
-  $('#back').innerHTML=icon('arrow','flip')+(portfolioGroups[returnTo]?.title||(returnTo==='about'?'Обо мне':'К проекту'));
+  $('#back').innerHTML=icon('arrow','flip')+(catalogView?.label||catalog.backLabel(returnTo)||portfolioGroups[returnTo]?.title||(returnTo==='about'?'Обо мне':'К проекту'));
   previousPage=hash;
-  if(i>=0)project(i);else fn();
+  if(i>=0)project(i);else if(!catalogView)fn();
   if(!modal.open)modal.showModal();
-  modal.scrollTop=0;$('#dismiss').focus({preventScroll:true});
+  modal.scrollTop=catalogView?.restore||0;if(modal.onscroll)modal.onscroll();$('#dismiss').focus({preventScroll:true});
 }
 $('#dismiss').onclick=closePanel;
 $('#back').onclick=()=>go(returnTo);
