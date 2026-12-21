@@ -162,7 +162,7 @@ const limit=(v,l,h)=>Math.min(Math.max(v,l),h);
 const smooth=(v,a,b)=>{const t=limit((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const meta=p=>icon('pin')+'<span>'+p.city+'</span><i></i><span>'+p.type+'</span>';
 let pointer=null, position=0,target=0,index=-1,hover=-1,raf,previous=0,started=performance.now(),lastPaint=0;
-let w,h,pitch,cardWidth,compact,renderer=null,lastSound=0,ctx,sound=false,wheelTimer;
+let w,h,pitch,cardWidth,compact,renderer=null,lastSound=-Infinity,ctx,sound=true,wheelTimer;
 const buttons=projects.map((p,i)=>{
   const button=document.createElement('button');button.className='tile';button.hidden=true;
   button.setAttribute('aria-label','Открыть проект. '+p.name+', '+p.city);
@@ -176,16 +176,52 @@ const buttons=projects.map((p,i)=>{
   image.addEventListener('load',()=>{item.birth=performance.now();refresh()});
   return item;
 });
+const soundButton=$('.sound');
+let pendingTick=null;
+function playPending(){
+  if(!pendingTick||ctx?.state!=='running')return;
+  const {frequency,time}=pendingTick;
+  pendingTick=null;
+  if(sound&&performance.now()-time<700)blip(frequency);
+}
+function enableAudio(){
+  if(!sound||ctx?.state==='running')return;
+  try{
+    if(!ctx||ctx.state==='closed'){
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      ctx.onstatechange=playPending;
+    }
+    if(ctx.state==='running')playPending();
+    else ctx.resume().then(playPending).catch(()=>{});
+  }catch{sound=false;soundButton.hidden=true}
+}
 function blip(f=680){
-  if(!sound||!ctx)return;
+  if(!sound||document.hidden)return;
+  if(ctx?.state!=='running'){
+    if(ctx||pointer)pendingTick={frequency:f,time:performance.now()};
+    return;
+  }
+  pendingTick=null;
   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
   osc.frequency.value=f;osc.type='sine';gain.gain.setValueAtTime(.035,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.067);
   osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(now+.07);
 }
-$('.sound').onclick=async()=>{
-  try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();sound=!sound}
-  catch(e){$('.sound').hidden=true;return}
-  $('.sound').setAttribute('aria-pressed',sound);$('.sound span:last-child').textContent=sound?'Звук вкл.':'Звук выкл.';blip();
+// Start audio on a gesture. Touch browsers can defer playback until the finger lifts.
+function unlockAudio(e){
+  if(!sound||soundButton.contains(e.target))return;
+  if(e.type==='pointerup'&&pointer?.moved&&pendingTick)pendingTick.time=performance.now();
+  enableAudio();
+}
+for(const type of ['pointerdown','pointerup','touchend','keydown','click']){
+  document.addEventListener(type,unlockAudio,{capture:true,passive:true});
+}
+soundButton.onclick=()=>{
+  sound=!sound;pendingTick=null;
+  const label=sound?'Выключить звук':'Включить звук';
+  soundButton.setAttribute('aria-pressed',String(sound));
+  soundButton.setAttribute('aria-label',label);
+  soundButton.title=label;soundButton.querySelector('span').textContent=label;
+  if(sound){enableAudio();blip()}
 };
 function updateTitle(i){
   if(index===i)return;
@@ -308,6 +344,7 @@ function end(e){
 deck.addEventListener('pointerup',end);deck.addEventListener('pointercancel',end);
 addEventListener('wheel',e=>{
   if(modal.open||e.ctrlKey||e.metaKey)return;e.preventDefault();
+  if(!ctx)enableAudio();
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   const factor=e.deltaMode===1?40:e.deltaMode===2?180:1;
   const impulse=delta*factor;
